@@ -1,0 +1,21 @@
+{
+  "theta0": 0.38,
+  "Ts": -6.2,
+  "Ti": 3.5,
+  "T_onset_C": -0.031451963460247326,
+  "lambda_unfrozen": 0.2812172097517044,
+  "C_unfrozen": 2567860.8,
+  "F0_W_m2_sqrt_s": 13538.343502816964,
+  "eta_onset": 0.00022352311097970112,
+  "X_onset_24h_m": 0.06570210811437167,
+  "X_onset_96h_m": 0.13140421622874335,
+  "ice_integral_kg_m2_per_sqrt_s": 0.0629767987932018,
+  "ice_mass_24h_kg_m2": 18.51132272127214,
+  "ice_mass_96h_kg_m2": 37.02264544254428,
+  "check_lambda_vs_solver": 0.0,
+  "check_liquid_vs_solver": 0.0,
+  "check_capacity_rel_vs_solver_energy": 1.109777159058467e-08,
+  "check_energy_balance_rel": 9.228173780684301e-13,
+  "check_neumann_limit_rel": 1.7724020855869327e-05,
+  "neumann_limit_dT": 0.0001
+}

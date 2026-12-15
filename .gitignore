@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+calc/results/local_*/
+calc/results/smoke_short/
+calc/results/open_*/
+calc/results/similarity_*/

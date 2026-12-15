@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "steps": 17458,
+  "rejected_steps": 46,
+  "wall_seconds": 996.6850414276123,
+  "final_hours": 72.0,
+  "max_abs_mass_error_m": 3.7470027081099033e-16,
+  "max_abs_energy_error_J_m2": 0.021195366925894632,
+  "max_residual": 1.9986144881041726e-10,
+  "minimum_gas_fraction": -1.1102230246251565e-16,
+  "minimum_effective_capacity": 2018345.8340036399,
+  "energy_supply_J_m2": -16447237.527308458,
+  "confinement_work_J_m2": 6433.643633142061,
+  "final_heave_m": 0.00021445478777140146
+}
