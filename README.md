@@ -1,8 +1,8 @@
 # Heat and water flow in freezing soils
 
-Muchun Liu, Meng Fan and Zhen (Leo) Liu. *Coupled heat and water flow in freezing soils: ice pressure, pore expansion, and phase composition*. Accepted in *Computers and Geotechnics*.
+Muchun Liu, Meng Fan and Zhen Liu. [Coupled heat and water flow in freezing soils: Ice pressure, pore expansion, and phase composition](https://doi.org/10.1016/j.compgeo.2026.108961). *Computers and Geotechnics*, 108961.
 
-We use a finite volume method to calculate temperature and water content along a soil column. The solver partitions water between liquid and ice. In the rigid column, ice pressure can rise as the pores fill. In the second model, the pore volume expands at a prescribed pressure limit.
+The finite volume solver tracks temperature, liquid water and ice in a freezing soil column. The two models differ in what happens when ice fills the pores. The rigid model holds the pore volume fixed. The second model allows the pores to expand once ice pressure reaches a prescribed limit.
 
 ## Check the archived results
 
@@ -13,12 +13,29 @@ python -m pip install -r requirements.txt
 python smoke.py
 python verify_results.py
 python analysis/check_profiles.py
+python analysis/check_mesh.py
 python hpc/sobol_analysis.py --archive
 ```
 
-The short test advances the wetter Zhou column for 0.25 h on 32 cells. The second script checks the open-column water balance and heave, peak pressure and shallow TDR errors, and rebuilds [Table 3](tables/table3.md) from the error summaries.
+Each run of `smoke.py` starts a 32-cell Zhou column from its initial state and advances it for 0.25 h. The solver writes the run to a new folder under `calc/results/`.
 
-The profile check recomputes 25 rows of errors for the two model variants and the published curves. It averages the Mizoguchi predictions over slices and interpolates the Watanabe and Zhou predictions at the observation depths. The Jame rows come from archived summaries because the thesis profiles are excluded. The last command recalculates the Sobol indices from saved model outputs.
+The other commands use saved results.
+
+- `verify_results.py` checks the water balance at half-hour intervals, calculates heave from cell stretch, and checks the peak ice pressure. It also recalculates errors at the two shallow Watanabe probes and rebuilds [Table 3](tables/table3.md).
+- `analysis/check_profiles.py` recalculates 25 rows of errors. It averages the Mizoguchi predictions over slices and interpolates the Watanabe and Zhou predictions at observation depths. The Jame rows in Table 3 use archived summaries because the thesis profiles are excluded.
+- `analysis/check_mesh.py` compares total water, unfrozen water and ice with the Zhou measurements at 24 h on four meshes. The eight [model profiles](analysis/zhou24/) contain the cell depths, air content, stretch, total water and liquid water.
+- `hpc/sobol_analysis.py --archive` recalculates the Sobol indices from saved model outputs.
+
+### Ice content in the wetter Zhou column
+
+The effect of the 1 MPa limit on ice content depends on the mesh. The table gives the root mean square error in water equivalent at 24 h. See the [full results](analysis/rmse_vs_mesh_zhou24.csv) for the errors in total and unfrozen water.
+
+| Cells | Rigid | 1 MPa |
+|---:|---:|---:|
+| 160 | 0.037065 | 0.069408 |
+| 320 | 0.023448 | 0.079794 |
+| 640 | 0.149592 | 0.034485 |
+| 1280 | 0.129832 | 0.032372 |
 
 ## Repeat a column test
 
@@ -49,6 +66,6 @@ At 72 h the archived heave is 2.4221 mm. A Windows run gave the same heave to fo
 | `analysis/` | Validation errors, grid and pressure comparisons, heave, water intake and storage |
 | `hpc/` and `hpc_results/analysis/` | Ensemble drivers, scalar outputs, uncertainty bands and Sobol indices |
 
-In each profile, `depth_m` is depth from the top, `T_C` is temperature in °C, `reaction_Pa` is pressure in Pa and `J` is the local stretch. The arrays `theta` and `theta_l` give total and liquid water per unit initial volume. Divide `theta_l` by `J` for liquid content per unit current volume. The integral of `J - 1` over the original column gives heave in metres.
+In the full column profiles, `depth_m` is depth from the top, `T_C` is temperature in °C, `reaction_Pa` is pressure in Pa and `J` is the local stretch. The arrays `theta` and `theta_l` give total and liquid water per unit initial volume. Divide `theta_l` by `J` for liquid content per unit current volume. The integral of `J - 1` over the original column gives heave in metres.
 
 The archive contains selected profiles and ensemble summaries. It omits intermediate solver states, figure artwork and the Jame profiles. [Data sources](data/SOURCES.md) lists each digitized series and its origin. The rightsholders retain all existing rights to the original material. See [rights and permissions](NOTICE.md).

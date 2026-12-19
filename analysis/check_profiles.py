@@ -1,4 +1,5 @@
 """Recalculate the closed-column errors from the stored profiles and digitized data."""
+
 from pathlib import Path
 
 import numpy as np
@@ -43,9 +44,18 @@ def errors(row):
 if __name__ == "__main__":
     table = pd.read_csv(HERE / "validation_rmse.csv")
     subset = table[table.case != "jame_test9"]
+    keys = ["case", "time_h", "variable"]
+    if len(subset) != 25 or subset.duplicated(keys).any():
+        raise ValueError("Expected 25 distinct closed-column comparisons.")
     for row in subset.itertuples():
         expected = [row.rmse_rigid, row.rmse_1MPa, row.rmse_published]
-        np.testing.assert_allclose(errors(row), expected, rtol=1e-9, atol=1e-10,
-                                   err_msg=f"{row.case}, {row.time_h} h, {row.variable}")
+        np.testing.assert_allclose(
+            errors(row),
+            expected,
+            equal_nan=False,
+            rtol=1e-9,
+            atol=1e-10,
+            err_msg=f"{row.case}, {row.time_h} h, {row.variable}",
+        )
     print(f"{len(subset)} rows agree for both variants and the published curves.")
     print("Jame test 9 is excluded because the thesis profiles are absent.")

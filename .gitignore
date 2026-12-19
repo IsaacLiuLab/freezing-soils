@@ -3,5 +3,11 @@ __pycache__/
 .venv/
 calc/results/local_*/
 calc/results/smoke_short/
+calc/results/smoke_short_*/
 calc/results/open_*/
 calc/results/similarity_*/
+
+calc/results/sobol640_*/
+calc/results/smoke_sobol640_*/
+calc/results/uq640_*/
+analysis/sobol640/
