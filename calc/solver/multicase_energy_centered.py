@@ -127,8 +127,8 @@ def state(y):
 
 
 def godunov_mobility(thetaL, thetaR, TL, TR, D):
-    # For fixed face temperature K(theta) increases, decreases, then increases.
-    # The only interior extrema are the phase threshold and capacity threshold.
+    # Compare both cell values and the two thresholds in Appendix C.
+    # The onset of pore expansion can give a separate maximum between them.
     tc = 0.5 * (TL + TR)
     temp = Tm + tc
     gt = tc - temp * np.log1p(tc / Tm)

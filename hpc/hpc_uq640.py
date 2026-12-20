@@ -4,6 +4,7 @@ Each column has 100 samples per model. Task k selects column k // 200,
 model (k // 100) % 2 and row k % 100 of calc/uq_design.csv.
 Each run has its own log, status file and profiles under calc/results/."""
 
+import csv
 import json
 import os
 import subprocess
@@ -16,8 +17,32 @@ R = Path(__file__).resolve().parents[1] / "calc"
 CASES = ["watanabe_0p31", "watanabe_0p38", "watanabe_0p46", "zhou_0p325"]
 MODELS = {"rigid": None, "conf1MPa": 1e6}
 HOURS = {"watanabe_0p46": 48, "watanabe_0p31": 48, "watanabe_0p38": 48, "zhou_0p325": 72}
-NUM = {"initial_step": 0.1, "minimum_step": 1e-5}
 design = pd.read_csv(R / "uq_design.csv")
+
+
+def solver_settings(tag):
+    """Use the Newton tolerance recorded for this 640-cell run in Appendix C."""
+    settings = {"initial_step": 0.1, "minimum_step": 1e-5}
+    if tag in TOLERANCES:
+        settings["newton_tol"] = TOLERANCES[tag]
+    return settings
+
+
+def read_tolerances():
+    tolerances = {}
+    with (R / "case_overrides.csv").open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            tag = row["tag"]
+            tol = float(row["newton_tol"])
+            if tag in tolerances or tol not in (2e-9, 1e-8) or float(row["minimum_step_s"]) != 1e-5:
+                raise ValueError(f"Invalid or duplicate solver settings for {tag}")
+            tolerances[tag] = tol
+    if len(tolerances) != 104:
+        raise ValueError("Expected 103 Sobol runs and one Latin hypercube run in case_overrides.csv")
+    return tolerances
+
+
+TOLERANCES = read_tolerances()
 
 
 def override(case, d, pm):
@@ -55,7 +80,7 @@ if __name__ == "__main__":
     env = {
         **os.environ,
         "SWR_CASE": case,
-        "SWR_OVERRIDE": json.dumps({**override(case, design.iloc[i], MODELS[model]), **NUM}),
+        "SWR_OVERRIDE": json.dumps({**override(case, design.iloc[i], MODELS[model]), **solver_settings(tag)}),
         "SWR_DENSE": "0",
         "OPENBLAS_NUM_THREADS": "1",
         "OMP_NUM_THREADS": "1",

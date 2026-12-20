@@ -115,7 +115,7 @@ if __name__ == "__main__":
     rng = np.random.default_rng(20261006)
     for (case, model), g in F.groupby(["case", "model"]):
         for out in [c for c in F.columns if c not in ("case", "model", "matrix", "j")]:
-            W = g.pivot_table(index="j", columns="matrix", values=out)
+            W = g.pivot(index="j", columns="matrix", values=out)
             W = (
                 W.dropna(subset=[m for m in MATS if m in W.columns])
                 if all(m in W.columns for m in MATS)
@@ -156,7 +156,7 @@ if __name__ == "__main__":
                         S1J_hi=np.percentile(BJ[:, i], 97.5),
                     )
                 )
-            for frac in (4, 2):  # sample-size check on the first N/4 and N/2 rows
+            for frac in (4, 2):  # first quarter and half of the complete rows
                 k = W.index[: len(W) // frac]
                 e = indices(
                     W.loc[k, "A"].to_numpy(),

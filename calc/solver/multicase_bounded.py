@@ -22,7 +22,7 @@ CFG = json.loads((R / "cases" / f"{CASE}.json").read_text(encoding="utf-8"))
 P = CFG["parameters"]
 OVERRIDE = os.environ.get("SWR_OVERRIDE")
 P.update(json.loads(OVERRIDE) if OVERRIDE else {})
-N0 = P.get("theta_s", P["porosity"])
+N0 = P.get("theta_s", P["porosity"])  # SWCC saturation, distinct from geometric porosity NG
 NG = P.get("n_geom", P["porosity"])
 NC = P.get("n_cap", P["porosity"])
 CAP_ON = NC is not None
@@ -153,8 +153,8 @@ def state(y):
 
 
 def godunov_mobility(thetaL, thetaR, TL, TR, D):
-    # For fixed face temperature K(theta) increases, decreases, then increases.
-    # The only interior extrema are the phase threshold and capacity threshold.
+    # Compare both cell values and the two thresholds in Appendix C.
+    # The onset of pore expansion can give a separate maximum between them.
     tc = 0.5 * (TL + TR)
     temp = Tm + tc
     gt = tc - temp * np.log1p(tc / Tm)
@@ -232,7 +232,12 @@ def admissible(y):
     ):
         return False
     s = state(y)
-    return np.all(np.isfinite(s["e"])) and np.all(s["reaction_Pa"] >= -1e-5)
+    # Near melting, the saturated branch can require more liquid than total water.
+    return (
+        np.all(np.isfinite(s["e"]))
+        and np.all(s["reaction_Pa"] >= -1e-5)
+        and np.all(s["theta_i"] >= -1e-12)
+    )
 
 
 def jacobian(y, old, dt, dx, r):
@@ -264,6 +269,8 @@ def step(yold, dt, dx, tol=P.get("newton_tol", 2e-10)):
         norm = np.max(abs(r))
         hist.append(float(norm))
         if norm < tol:
+            if np.any(s["theta_i"] < -1e-12):
+                raise RuntimeError("Negative ice content at convergence")
             return y, dict(iterations=it, residual=norm, history=hist), fl
         J = jacobian(y, old, dt, dx, r)
         delta = solve_banded((3, 3), J, -r, check_finite=False).reshape(y.shape)

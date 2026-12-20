@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hpc_uq640 import R, NUM, override
+from hpc_uq640 import R, override, solver_settings
 
 INPUTS = ["omega", "Ks_f", "alpha_f", "kgrain_f", "dn", "dtheta0", "dTcold"]
 CASES = ["watanabe_0p46", "zhou_0p325"]
@@ -66,9 +66,10 @@ def pack(d):
 
 def run(k):
     case, model, mat, j, row = task(k)
-    tag = (
-        "smoke_" if os.environ.get("SOBOL_SMOKE_HOURS") else ""
-    ) + f"sobol640_{case}_{model}_{mat}_{j:04d}"  # smoke runs never mark real tags complete
+    tag = f"sobol640_{case}_{model}_{mat}_{j:04d}"
+    settings = solver_settings(tag)
+    if os.environ.get("SOBOL_SMOKE_HOURS"):
+        tag = "smoke_" + tag
     d = R / "results" / tag
     st = d / "status.json"
     if st.exists() and json.loads(st.read_text()).get("complete"):
@@ -78,7 +79,7 @@ def run(k):
     env = {
         **os.environ,
         "SWR_CASE": case,
-        "SWR_OVERRIDE": json.dumps({**override(case, row, MODELS[model]), **NUM}),
+        "SWR_OVERRIDE": json.dumps({**override(case, row, MODELS[model]), **settings}),
         "SWR_DENSE": "0",
         "OPENBLAS_NUM_THREADS": "1",
         "OMP_NUM_THREADS": "1",
@@ -120,7 +121,7 @@ def run(k):
         "s",
         flush=True,
     )
-    return p.returncode
+    return p.returncode or (0 if ok else 1)
 
 
 if __name__ == "__main__":

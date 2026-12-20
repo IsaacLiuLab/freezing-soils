@@ -1,4 +1,6 @@
-# Open column at 72 h
+# Numerical checks
+
+## Open column at 72 h
 
 A Windows run of `python hpc/hpc_open.py 3` and the archived cluster run used the same parsed configuration. Their initial total water, liquid water, temperature and stretch arrays agree exactly. Both completed 72 simulated hours with five rejected steps. The cluster log records 4,397 accepted steps and the Windows log records 4,398.
 
@@ -21,3 +23,20 @@ The strict pointwise test uses absolute tolerance 1e-6 and relative tolerance 1e
 | Stretch | 9.574e-6 | 0 |
 
 The heave test passes its 0.0001 mm limit. The short Zhou test also ran to completion.
+
+## Zhou column at 24 h
+
+For the 640-cell run with a 1 MPa pressure limit, cells 20 and 21 (counting from the top) straddle the onset of pore expansion. At their mean temperature, the water content increases from 0.431523 to 0.433610 across the search interval. The peak lies near 0.432308.
+
+| Face conductivity | m/s |
+|---|---:|
+| Four candidates used in the calculation | 3.86483e-23 |
+| Largest value on a uniform grid of 100,001 points | 4.08298e-23 |
+
+The four-point rule reproduces the saved face flux. The scan changes that flux by 6.33e-19 m/s at this face and time. This local difference gives no bound on the accumulated profile error. The [face check](analysis/check_face.py) reads the original state and leaves the time integration unchanged.
+
+## Ice content near melting
+
+In the wet Watanabe column, the initial porosity is 0.56 and the saturated water content of the retention curve is 0.617. At −0.05 °C, a trial state with a total water content of 0.561 and a pressure limit of 1 MPa can give a finite energy but a negative ice content. The bounded solvers now reject such Newton iterates. The tolerance of 1e-12 in ice volume fraction allows for roundoff.
+
+Run `python analysis/check_phase.py` to exercise the line search acceptance test and inspect the archived profiles. The check covers saved states only. The original simulations predate this guard.

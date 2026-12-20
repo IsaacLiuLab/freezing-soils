@@ -2,7 +2,7 @@
 
 Muchun Liu, Meng Fan and Zhen Liu. [Coupled heat and water flow in freezing soils: Ice pressure, pore expansion, and phase composition](https://doi.org/10.1016/j.compgeo.2026.108961). *Computers and Geotechnics*, 108961.
 
-The finite volume solver tracks temperature, liquid water and ice in a freezing soil column. The two models differ in what happens when ice fills the pores. The rigid model holds the pore volume fixed. The second model allows the pores to expand once ice pressure reaches a prescribed limit.
+The finite volume solver tracks temperature, liquid water and ice in a freezing soil column. The two models differ in what happens when ice fills the pores. The rigid model (the non-deformable skeleton in the article) holds the pore volume fixed. The second model allows the pores to expand once ice pressure reaches a prescribed limit.
 
 ## Check the archived results
 
@@ -14,6 +14,7 @@ python smoke.py
 python verify_results.py
 python analysis/check_profiles.py
 python analysis/check_mesh.py
+python analysis/check_phase.py
 python hpc/sobol_analysis.py --archive
 ```
 
@@ -37,6 +38,14 @@ The effect of the 1 MPa limit on ice content depends on the mesh. The table give
 | 640 | 0.149592 | 0.034485 |
 | 1280 | 0.129832 | 0.032372 |
 
+The 1 MPa error at 640 cells is close to a rounding boundary. The archived value is 0.034485. A repeat calculation on the cluster gave 0.034738. The table reports the archived profiles.
+
+### Hydraulic conductivity at a cell face
+
+At the mean face temperature, the solver compares the two cell water contents and two thresholds clipped to the interval between them. These thresholds mark the end of the all-liquid branch and the onset of saturation. The four values need not include the maximum conductivity when the pores begin to expand.
+
+Run `python analysis/check_face.py` to compare the archived flux with the four-point rule and locate the additional peak in the [Zhou profile at 24 h](NUMERICAL_CHECKS.md#zhou-column-at-24-h).
+
 ## Repeat a column test
 
 ```sh
@@ -54,6 +63,14 @@ python verify_results.py --rerun
 ```
 
 At 72 h the archived heave is 2.4221 mm. A Windows run gave the same heave to four decimal places. One of the 640 total water values exceeded the pointwise tolerance, so the strict test returned a nonzero exit code. See [the 72 h comparison](NUMERICAL_CHECKS.md).
+
+## Ensemble runs
+
+Sobol indices are undefined for a constant output, such as heave in the rigid column. The analysis omits those outputs and uses complete sets of paired samples for the others.
+
+The Newton residual tolerance is 2e-10 by default. The [run list](calc/case_overrides.csv) gives the exceptions in Appendix C. Of the 103 Sobol runs and one Latin hypercube run in this list, 101 used 2e-9 and three used 1e-8. Both drivers select the recorded tolerance by run name. All use a minimum step of 1e-5 s. No tolerance changes during a run.
+
+With `SOBOL_N` unset, `hpc/hpc_sobol.py` covers tasks 0–4607 for both models. The rigid extension in `hpc/hpc_sobol_ext512.py` covers tasks 0–6911. The Latin hypercube driver `hpc/hpc_uq640.py` covers tasks 0–799. Each driver takes one task number. Use a fresh results directory to repeat completed runs. The drivers skip names already marked complete.
 
 ## Files and units
 
